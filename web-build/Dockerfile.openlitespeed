@@ -46,7 +46,10 @@ COPY --chmod=0755 ./openlitespeed/ddev-openlitespeed-lsphp /usr/local/bin/ddev-o
 # The web container runs as an arbitrary non-root, per-project user. Make OLS's
 # runtime dirs writable by any user so it can start, render config, and write
 # logs/cache/sockets. (Done after COPY so it also covers the config files.)
-RUN chmod -R ugo+rwX \
+# OLS >= 1.9.5 creates $SERVER_ROOT/extapp-sock at start and, as non-root, needs
+# it owned by the runtime user, so the server root itself must be writable
+# (sticky: users can't remove each other's entries).
+RUN chmod 1777 /usr/local/lsws && chmod -R ugo+rwX \
       /usr/local/lsws/conf \
       /usr/local/lsws/logs \
       /usr/local/lsws/tmp \
